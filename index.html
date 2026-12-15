@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Un planeta para ti</title>
-<meta name="claude:search" content="Un regalo de amor interactivo: un planeta pequeño en 3D que se recorre bajando la página junto a una gatica negra con ruana. A su paso brotan flores y aparecen un lago, un banano, ruanas, un árbol de bolsos, un caballete, peluches raros y una casita, con música, un álbum de fotos y una carta al final. Carta de amor digital, historia con scroll.">
+<meta name="claude:search" content="Un regalo de amor interactivo: un planeta pequeño en 3D que se recorre deslizando el dedo junto a una gatica negra con ruana. A su paso brotan flores y aparecen un lago, un banano, ruanas, un árbol de bolsos, un caballete, peluches raros y una casita, con música, un álbum de fotos y una carta al final. Carta de amor digital, historia con scroll.">
 <meta name="robots" content="noindex,nofollow,noimageindex">
 <meta property="og:title" content="Un planeta para ti">
 <meta property="og:description" content="Lo hice con las cosas que te gustan.">
@@ -17,7 +17,8 @@ html{background:var(--noche)}
 body{margin:0;color:var(--crema);font:400 19px/1.45 Grenze,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #cielo,#mundo{position:fixed;inset:0;width:100%;height:100vh;height:100lvh}
 #cielo{background:linear-gradient(#060d0a,#0d1d16 55%,#1b3a2c)}
-#mundo{display:block}
+#mundo{display:block;cursor:grab}html.arrastra,html.arrastra *{cursor:grabbing!important}
+#mundo,main,main *{touch-action:pan-y pinch-zoom}
 main{position:relative;pointer-events:none}
 section{height:190vh;height:190svh}
 section.ultima{height:150vh;height:150svh}
@@ -36,6 +37,10 @@ button{font:inherit;color:inherit}
 .boton{pointer-events:auto;cursor:pointer;border:0;border-radius:999px;min-height:52px;padding:8px 26px 11px;background:var(--rosa);color:#2b0d17;font-weight:600;font-size:20px;margin-top:8px}
 .boton:hover{background:#ffa9c2}
 #empezar[hidden]{display:none}
+#guia{position:fixed;z-index:2;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;width:max-content;max-width:min(88vw,440px);padding:14px 24px 16px;border-radius:26px;background:#13261ce6;color:var(--crema);text-align:center;font-size:20px;line-height:1.25;text-wrap:balance;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#guia.ver{opacity:1;visibility:visible}
+#guia svg{display:block;width:150px;height:50px;margin:0 auto 6px}#guia .dedo{animation:desliza 2.8s ease-in-out infinite}
+@keyframes desliza{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
 #sonido{position:fixed;z-index:3;top:12px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#13261ccc;color:var(--crema);cursor:pointer;display:grid;place-items:center}
 #sonido svg{width:22px;height:22px}
 #sonido .off{display:none}#sonido[aria-pressed=false] .off{display:block}#sonido[aria-pressed=false] .on{display:none}
@@ -80,7 +85,7 @@ dialog::backdrop{background:#13261c99}
  .fila{flex-direction:column}
 }
 @media (max-height:620px) and (max-aspect-ratio:5/4){body{font-size:17px}h1{font-size:44px}h2{font-size:36px}.texto{top:56px}}
-@media (prefers-reduced-motion:reduce){.hoja>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.hoja>*,#guia .dedo{animation:none}}
 </style>
 </head>
 <body>
@@ -90,6 +95,7 @@ dialog::backdrop{background:#13261c99}
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
 </button>
 <main id="historia"></main>
+<div id="guia"><svg viewBox="0 0 150 50" fill="none" stroke="#ffdf7d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 14L7 25l11 11M132 14l11 11-11 11"/><path class="dedo" fill="#fff3cf" stroke="#13261c" stroke-width="2" d="M70 28V9a4.500 4.500 0 0 1 9 0v12l10 2.500a6 6 0 0 1 4.500 6.500l-1.500 10a8 8 0 0 1-8 7h-7a9 9 0 0 1-7-3.500L60 32.500a4 4 0 0 1 6-5z"/></svg><span></span></div>
 <dialog id="carta" aria-label="Carta"><div class="tejido"></div><div class="hoja" id="hoja"></div><div class="tejido"></div></dialog>
 <dialog id="libro" aria-label="Álbum de fotos"><div class="tejido"></div><div id="paginas" tabindex="0"></div><nav><button id="antes" aria-label="Página anterior">←</button><span id="cual"></span><button id="luego" aria-label="Página siguiente">→</button><button id="cerrar">Cerrar</button></nav></dialog>
 <dialog id="album" aria-label="Foto"><img alt=""></dialog>
@@ -107,6 +113,7 @@ dialog::backdrop{background:#13261c99}
    ============================================================ */
 const PERSONAL = {
   para: "",
+  guia: "Mi amor, desliza a la derecha o a la izquierda para mover a la gatica",
   saludo: "Mi amor:",
   firma: "",
   momentos: [
@@ -161,7 +168,7 @@ P.momentos.forEach((m,i)=>{
   f.append(d);
   if(m.foto){const b=el('button','foto'),g=el('img');g.src=m.foto;g.alt=m.titulo||'Nosotros';b.setAttribute('aria-label','Ver la foto en grande');b.append(g);b.onclick=()=>grande(m.foto,m.titulo);f.append(b)}
   t.append(f);
-  if(i===0){const b=el('button','boton','Despertar a la gatica');b.id='empezar';t.append(b);const h=el('p','','Ya despertó. Baja despacio y camina con ella.');h.id='pista';h.hidden=true;t.append(h)}
+  if(i===0){const b=el('button','boton','Despertar a la gatica');b.id='empezar';t.append(b);const h=el('p','','Ya despertó y quiere caminar contigo.');h.id='pista';h.hidden=true;t.append(h)}
   if(i===ULT){const z=el('div','botones'),b=el('button','boton','Abrir la carta'),c=el('button','boton crema','Ver nuestras fotos');b.id='abrir';c.id='veralbum';z.append(b,c);t.append(z)}
   s.append(t);main.append(s);
 });
@@ -468,10 +475,25 @@ let lento=0,calidad=1;
 function parada(){const y=scrollY,vh=innerHeight,c=secs.map(s=>s.offsetTop+(s.offsetHeight-vh)/2);if(y<=c[0])return 0;for(let i=0;i<N;i++)if(y<c[i+1]){const f=(y-c[i])/(c[i+1]-c[i]);return i+ss(0,1,f)}return N}
 let S=parada(),vel=0,dir=1,desp=0,yaw=0,sit=0,hy=-.8,salto=0,mimo=0,fase=0,tp=performance.now(),reloj=0,bloom=0,parp=2,mz=0;
 const ca=new T.Color(),bDia=col('#ff9dbb'),bNoche=col('#cdeab4'),cielo=$('cielo'),v3=new T.Vector3();
+/* arrastrar hacia los lados: la gatica camina hacia donde va el dedo */
+const centros=()=>secs.map(s=>s.offsetTop+(s.offsetHeight-innerHeight)/2),guia=$('guia');guia.querySelector('span').textContent=PERSONAL.guia;
+const irA=s=>{s=cl(s,0,N);const c=centros(),i=Math.min(N-1,Math.floor(s)),q=.5-Math.sin(Math.asin(1-2*(s-i))/3);scrollTo({top:s>=N?c[N]:s<=0?0:c[i]+q*(c[i+1]-c[i]),behavior:'instant'})};
+let jala=null,viaje=null,aprendio=false,frena=false;
+const camina=a=>{a=cl(a,0,N);if(quieto){irA(a);return}viaje={de:parada(),a,t:0,d:.35+.35*Math.min(1.500,Math.abs(a-parada()))}};
+const sigue=dt=>{if(!viaje)return;viaje.t=Math.min(1,viaje.t+dt/viaje.d);const q=1-Math.pow(1-viaje.t,3);irA(mix(viaje.de,viaje.a,q));if(viaje.t>=1)viaje=null};
+addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||e.target.closest('dialog,#sonido')||document.querySelector('dialog[open]'))return;frena=false;jala={id:e.pointerId,x:e.clientX,y:e.clientY,s:viaje?viaje.a:parada(),ya:false,ux:e.clientX,ut:e.timeStamp,v:0};if(viaje)jala.s=parada();viaje=null});
+addEventListener('pointermove',e=>{const j=jala;if(!j||e.pointerId!==j.id)return;const dx=e.clientX-j.x,dy=e.clientY-j.y;if(!j.ya){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){jala=null;return}if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy))return;j.ya=true;j.x=e.clientX;frena=true;document.documentElement.classList.add('arrastra')}
+ const dt=Math.max(1,e.timeStamp-j.ut);j.v+=((e.clientX-j.ux)/dt-j.v)*.5;j.ux=e.clientX;j.ut=e.timeStamp;irA(j.s+(e.clientX-j.x)/Math.min(W*.62,430))});
+const suelta=e=>{const j=jala;if(!j||e.pointerId!==j.id)return;jala=null;if(!j.ya)return;document.documentElement.classList.remove('arrastra');setTimeout(()=>frena=false,60);const s=parada(),d=s-j.s,v=e.timeStamp-j.ut>120?0:j.v;
+ const a=Math.abs(v)>.35&&Math.sign(v)===Math.sign(d||v)?(v>0?Math.ceil(s+.02):Math.floor(s-.02)):d>.18?Math.ceil(s-.18):d<-.18?Math.floor(s+.18):Math.round(j.s);if(Math.abs(d)>.18||Math.abs(v)>.35)aprendio=true;camina(a);if(e.type==='pointerup'&&(a>0||despierta))despertar(true)};
+addEventListener('pointerup',suelta);addEventListener('pointercancel',suelta);
+addEventListener('click',e=>{if(frena){frena=false;e.preventDefault();e.stopImmediatePropagation()}},true);addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('wheel',()=>viaje=null,{passive:true});
+addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d){viaje=null;return}if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();aprendio=true;camina(Math.round(viaje?viaje.a:parada())+d);despertar(true)});
 function despertar(conSonido){if(!despierta){despierta=true;$('empezar').hidden=true;$('pista').hidden=false;salto=1}if(conSonido&&Audio3.on){const nuevo=!Audio3.ctx;Audio3.start();if(nuevo)setTimeout(()=>Audio3.miau(),350)}}
 function cuadro(t){
  requestAnimationFrame(cuadro);const dt=Math.min(.05,(t-tp)/1000);tp=t;if(document.hidden)return;reloj+=dt;lento=dt>.03?lento+1:Math.max(0,lento-1);if(lento>70&&calidad>.55){calidad-=.2;lento=0;r.setPixelRatio(Math.max(1,Math.min(devicePixelRatio||1,W<700?2:1.75)*calidad))}uT.value=quieto?0:reloj;
- const obj=parada();if(obj>.04)despertar(false);const ant=S;S+=(obj-S)*(1-Math.exp(-dt*(quieto?30:4.2)));if(Math.abs(obj-S)<.0004)S=obj;
+ sigue(dt);const obj=parada();guia.classList.toggle('ver',despierta&&!aprendio&&!(jala&&jala.ya)&&obj<2.5);if(obj>.04)despertar(false);const ant=S;S+=(obj-S)*(1-Math.exp(-dt*(quieto?30:jala&&jala.ya||viaje?9:4.2)));if(Math.abs(obj-S)<.0004)S=obj;
  const A=S*PASO;maxA=Math.max(maxA,A);planeta.rotation.z=A;nubes.rotation.z=A*.45+reloj*.006;nubes.children.forEach(m=>{const z=nubes.rotation.z,x=m.position.x*Math.cos(z)-m.position.y*Math.sin(z);m.rotation.z=-z;m.scale.setScalar(m.e*(ancho?ss(-5.5,-3,x):ss(.4,.47,(1-v3.set(x,m.position.x*Math.sin(z)+m.position.y*Math.cos(z)+.5,m.position.z).project(cam).y)/2*H/innerHeight))+.001)});
  const vv=(S-ant)/Math.max(dt,.001);vel+=(vv-vel)*.2;if(Math.abs(vel)>.04)dir=Math.sign(vel);
  desp+=((despierta?1:0)-desp)*(1-Math.exp(-dt*1.6));bloom+=(((fin||S>N-.15)?(fin?1:.35):0)-bloom)*(1-Math.exp(-dt));
